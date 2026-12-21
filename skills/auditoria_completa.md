@@ -1,0 +1,2 @@
+# Auditoria completa
+Audite todas as regras 2.1–13.4 (seções 2 a 13). Solicite ao agente de normas as regras e exceções em lotes de seções e delegue as verificações ao executor. Não use sequência fixa: escolha a próxima chamada conforme as informações faltantes. Registre os resultados em lotes, com uma entrada por regra, sem omitir as regras não verificáveis. Consulte o agente de normas sobre exceções antes de classificar desvios. Finalize somente quando não faltarem regras. A decisão é calculada pelo código.
