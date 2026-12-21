@@ -117,4 +117,3 @@ flowchart TD
 O roteamento entre os agentes é dinâmico, permitindo que o
 supervisor realize novas consultas e verificações conforme
 as evidências obtidas durante a auditoria.
-```
