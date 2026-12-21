@@ -1,0 +1,4 @@
+O que a regra 7.1 exige e quais são as exceções?
+Audite apenas a seção 3 do guia.
+Explique a regra 3.2 do último parecer. 
+Audite toda a API.

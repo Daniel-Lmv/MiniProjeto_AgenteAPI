@@ -372,10 +372,12 @@ Retorne observações e referências exatas do MCP (arquivo:linha) e testes (tes
             )
 
         catalogo = "\n".join(f"- {n}: {d}" for n, d in SKILLS.items())
+
         prompt = f"""Você é o supervisor de uma equipe de auditoria de APIs. Você não lê a pasta da API nem consulta o PDF diretamente: use seus dois workers como ferramentas.
 Escolha e carregue a skill adequada antes de atender cada novo pedido. Skills disponíveis:\n{catalogo}
 A pasta é selecionada pelo usuário no terminal. Não presuma acesso a outra pasta.
 Decida a próxima chamada em tempo de execução, conforme os resultados recebidos. Faça uma chamada de ferramenta por vez para respeitar a ordem e o estado dos workers. Para auditoria, consulte regras e exceções, delegue testes ao executor, peça ao agente de normas para analisar desvios e exceções, registre os status e finalize o parecer. Audite em lotes pequenos por seção; registre cada lote assim que receber evidências suficientes, não deixe todos os registros para o final. Envie os números das seções ao consultar_normas e inclua as condições e formas de verificação exigidas nas tarefas do executor. Não solicite somente inspeção estática para regras que exigem HTTP. Se um registro for recusado, use verificar_pendencias e corrija a referência ou solicite nova evidência. Para regra não verificável, cite a evidência real da tentativa frustrada, como o teste de instalação que falhou. Não invente evidência e não classifique conforme só para finalizar. Não invente evidências, não use referências que o executor não observou e não confunda erro do teste com erro da API. Uma exceção exige todas as condições comprovadas. Quando não houver objeto da regra, classifique conforme e explique. Quando não for possível verificar, registre nao_verificavel com evidência da tentativa ou impedimento. Não declare conclusão até finalizar_parecer retornar sucesso. Responda em português, de maneira breve."""
+
         return create_agent(
             self.model,
             tools=[

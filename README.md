@@ -39,3 +39,82 @@ python main.py --api ./api-pedidos --pergunta "O que a regra 14.3 exige?"
 ## Saída
 
 Cada auditoria recebe uma pasta em `saidas/`, contendo `parecer.json`, `parecer.md`, `historico.json` e `testes/`. O rascunho é salvo durante a execução. Se faltarem regras ou referências válidas, a aplicação não emite parecer final. Em auditoria parcial a decisão vale apenas para as regras selecionadas.
+
+## Arquitetura do sistema
+
+O sistema utiliza uma arquitetura multiagente baseada no padrão
+Supervisor/Worker, implementada com LangChain e LangGraph.
+
+```mermaid
+flowchart TD
+    U[Usuário] <-->|Chat no terminal| S[Agente Supervisor]
+
+    subgraph AG["Sistema Multiagente - LangGraph"]
+        S <-->|Delegação e resposta| N[Agente de Normas]
+        S <-->|Delegação e resposta| E[Agente Executor]
+    end
+
+    S --> SK[Skills sob demanda]
+    S <--> M[Memória de curto prazo]
+
+    N <--> R[RAG]
+    R <--> PDF[Guia de Normas - PDF]
+
+    E <--> C[Cliente MCP]
+    C <-->|STDIO| MCP[Servidor MCP]
+    MCP -->|Listagem e leitura| API[Repositório da API]
+
+    E -->|Geração de testes| D
+
+    subgraph D["Docker - Ambiente Isolado"]
+        T[Testes Python] <-->|HTTP| F[FastAPI]
+    end
+
+    API -->|Cópia temporária| F
+
+    MCP --> EV[Registro de Evidências]
+    T --> EV
+
+    S --> V[Validação das Regras]
+    EV --> V
+
+    V --> P{Existem pendências?}
+    P -->|Sim| S
+    P -->|Não| DEC[Decisão Determinística]
+
+    DEC --> OUT[JSON e Markdown]
+    OUT --> U
+
+    classDef agent fill:#2563eb,stroke:#1d4ed8,color:#fff
+    classDef resource fill:#7c3aed,stroke:#6d28d9,color:#fff
+    classDef process fill:#475569,stroke:#334155,color:#fff
+    classDef output fill:#15803d,stroke:#166534,color:#fff
+
+    class S,N,E agent
+    class SK,M,R,PDF,C,MCP resource
+    class API,T,F,EV,V,P process
+    class DEC,OUT output
+```
+
+### Componentes da arquitetura
+
+- **Supervisor:** responsável pela interação com o usuário,
+  seleção de skills, delegação de tarefas e consolidação do parecer.
+- **Agente de Normas:** responsável pela recuperação das regras
+  e exceções do guia através de RAG.
+- **Agente Executor:** responsável pelas verificações estáticas
+  e dinâmicas da API.
+- **MCP:** disponibiliza ferramentas de listagem e leitura
+  dos arquivos da API auditada.
+- **Docker:** fornece um ambiente isolado para execução da API
+  e dos testes gerados pelo agente.
+- **Memória:** mantém o contexto das interações recentes.
+- **Validação:** verifica as referências das evidências
+  e identifica regras pendentes.
+- **Parecer:** calcula deterministicamente a decisão final
+  e gera os relatórios JSON e Markdown.
+
+O roteamento entre os agentes é dinâmico, permitindo que o
+supervisor realize novas consultas e verificações conforme
+as evidências obtidas durante a auditoria.
+```
